@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Cafe Date Invitation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg1:#d6f1ff;
+      --bg2:#fafdff;
+      --accent:#a7d8ff; /* baby blue */
+      --accent-hover:#89c6ff;
+      --dark:#00334e;
+    }
+    body {
+    margin:0; padding:0;
+    font-family:'Poppins', sans-serif;
+    background: url('wallpaper kak husna.jpg') no-repeat center center;
+    background-size: cover;
+    display:flex; justify-content:center; align-items:center; height:100vh;
+    }
+    .page {
+      display:none;
+      background:rgba(255,255,255,0.85);
+      backdrop-filter:blur(8px);
+      padding:25px; border-radius:20px;
+      box-shadow:0 6px 20px rgba(0,0,0,0.15);
+      max-width:420px; width:90%; text-align:center;
+      animation:fadeIn 1s ease;
+    }
+    .active { display:block; }
+    h1 {
+      font-family:'Baloo 2', cursive;
+      font-size:2.2rem; margin-bottom:15px;
+      color:var(--dark);
+    }
+    .button {
+      padding:10px 18px; margin:8px;
+      border:none; border-radius:12px;
+      background:var(--accent); color:#00334e;
+      cursor:pointer; transition:.3s; font-size:1rem;
+      font-weight:600;
+    }
+    .button:hover { background:var(--accent-hover); }
+    input {
+      padding:8px; border-radius:8px; border:1px solid #ccc; width:80%;
+    }
+    #quizMsg { color:#d33; margin-top:10px; font-size:.9rem; }
+
+    /* Iya/Engga */
+    .choice { display:flex; justify-content:center; gap:15px; margin-top:15px; }
+    #noBtn { position:relative; }
+
+    /* Countdown */
+    #countdown { display:flex; justify-content:space-around; margin-top:12px; }
+    .time-box {
+      background:var(--accent); color:#00334e;
+      border-radius:10px; padding:8px;
+      font-size:1.2rem; font-weight:bold; width:50px;
+    }
+    .label { font-size:.8rem; margin-top:4px; color:var(--dark); }
+
+    /* Menu */
+    #menuBox { margin-top:20px; }
+    #menuInput {
+      padding:8px; border-radius:8px; border:1px solid #ccc; width:80%; margin-bottom:10px;
+    }
+    .menu-img {
+      width:120px; height:120px;
+      object-fit:cover; border-radius:12px;
+      cursor:pointer; transition:.3s;
+      border:2px solid #a7d8ff;
+    }
+    .menu-img:hover { transform:scale(1.05); }
+
+    /* Modal */
+    .modal {
+      display:none; position:fixed; z-index:1000; left:0; top:0;
+      width:100%; height:100%; overflow:auto;
+      background:rgba(0,0,0,0.8);
+      justify-content:center; align-items:center;
+    }
+    .modal-content {
+      max-width:90%; max-height:90%;
+      border-radius:10px;
+      display:block; margin:auto;
+    }
+    .close {
+      position:absolute; top:20px; right:35px;
+      color:#fff; font-size:40px; font-weight:bold;
+      cursor:pointer;
+    }
+    .close:hover { color:#bbb; }
+
+    /* Animasi */
+    @keyframes fadeIn { from{opacity:0; transform:translateY(20px);} to{opacity:1; transform:translateY(0);} }
+    .emoji { position:absolute; font-size:22px; pointer-events:none; animation:floatUp linear forwards; opacity:.9; }
+    @keyframes floatUp { from{transform:translateY(100vh);} to{transform:translateY(-10vh); opacity:0;} }
+  </style>
+</head>
+<body>
+  <!-- Page 1: Quiz -->
+  <div class="page active" id="page1">
+    <h1>Quiz dulu biar mastiin ini beneran Kak Husna...</h1>
+    <p>NIM Kakak berapaa?🤔</p>
+    <input type="text" id="nimInput" placeholder="Tulis NIM Kakak...">
+    <div><button class="button" onclick="checkNIM()">Submit</button></div>
+    <p id="quizMsg"></p>
+  </div>
+
+  <!-- Page 2: Iya / Engga -->
+  <div class="page" id="page2">
+     <h1>Aku mau ajak Kak Husna internalisasi nih!</h1>
+    <div class="choice">
+      <button class="button" onclick="goToPage3()">Mauu bangett dongg🥹</button>
+      <button class="button" id="noBtn" onmouseover="moveButton()">Gak ah males🙅🏻‍♀️</button>
+    </div>
+  </div>
+
+  <!-- Page 3: Detail -->
+  <div class="page" id="page3">
+    <h1>Ngapainn yah kitaa...</h1>
+    <div>
+      <button class="button" onclick="showTanggal()">Kapann?</button>
+      <button class="button" onclick="showLokasi()">Dimanaa?</button>
+    </div>
+
+    <!-- Tanggal -->
+    <div id="tanggalBox" style="display:none; margin-top:15px;">
+      <p><b>📅 Rabu, 24 Sep 2025 — 17:00 WIB</b></p>
+      <div id="countdown">
+        <div><div class="time-box" id="days">00</div><div class="label">Hari</div></div>
+        <div><div class="time-box" id="hours">00</div><div class="label">Jam</div></div>
+        <div><div class="time-box" id="minutes">00</div><div class="label">Menit</div></div>
+        <div><div class="time-box" id="seconds">00</div><div class="label">Detik</div></div>
+      </div>
+    </div>
+
+    <!-- Lokasi -->
+    <div id="lokasiBox" style="display:none; margin-top:15px;">
+      <p><b>📍 Tiwal Jatinangor</b></p>
+      <a href="https://share.google/On4y3AFDv1MU115sq" target="_blank" class="button" style="border:2px solid #00334e;">Buka di Google Maps</a>
+    </div>
+
+    <!-- Menu -->
+    <div id="menuBox">
+      <h3>Pilih menu nya dulu dong kak ☕🍛</h3>
+      <!-- Foto menu -->
+      <div style="display:flex; justify-content:center; gap:15px; flex-wrap:wrap; margin-bottom:15px;">
+        <img src="Food.png" alt="Menu 1" class="menu-img" onclick="openImage(this)">
+        <img src="Beverage and Snack.png" alt="Menu 2" class="menu-img" onclick="openImage(this)">
+      </div>
+      <!-- Form pesanan -->
+      <input type="text" id="menuInput" placeholder="Tulis menu yang Kakak mau pesen sama jumlahnya...">
+      <br>
+      <button class="button" onclick="kirimMenu()" style="border:2px solid #00334e;">Kirim Pesanan</button>
+    </div>
+  </div>
+
+  <!-- Modal untuk fullscreen image -->
+  <div id="imgModal" class="modal" onclick="closeImage()">
+    <span class="close">&times;</span>
+    <img class="modal-content" id="modalImg">
+  </div>
+
+  <script>
+    const validNIM = "11223025"; // ganti NIM kakak
+    const targetDate = new Date("2025-09-24T17:00:00");
+
+    function checkNIM(){
+      const input = document.getElementById("nimInput").value.trim();
+      if(input === validNIM){
+        goToPage(2);
+      } else {
+        document.getElementById("quizMsg").textContent = "NIM salah, coba lagi 🤔";
+      }
+    }
+
+    function goToPage(num){
+      document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+      document.getElementById("page"+num).classList.add("active");
+    }
+    function goToPage3(){
+      goToPage(3);
+      spawnEmoji("✨");
+    }
+
+    function moveButton(){
+      const btn=document.getElementById("noBtn");
+      const x=Math.floor(Math.random()*200)-100;
+      const y=Math.floor(Math.random()*120)-60;
+      btn.style.transform=`translate(${x}px,${y}px)`;
+    }
+
+    function showTanggal(){
+      document.getElementById("tanggalBox").style.display="block";
+      startCountdown();
+      spawnEmoji("📅");
+    }
+
+    function showLokasi(){
+      document.getElementById("lokasiBox").style.display="block";
+      spawnEmoji("📍");
+    }
+
+    function startCountdown(){
+      const countDownDate=targetDate.getTime();
+      const interval=setInterval(()=>{
+        const now=new Date().getTime();
+        const distance=countDownDate-now;
+        if(distance<=0){
+          clearInterval(interval);
+          document.getElementById("countdown").innerHTML="<b>Waktunya internalisasi! 🎉</b>";
+          return;
+        }
+        const days=Math.floor(distance/(1000*60*60*24));
+        const hours=Math.floor((distance%(1000*60*60*24))/(1000*60*60));
+        const minutes=Math.floor((distance%(1000*60*60))/(1000*60));
+        const seconds=Math.floor((distance%(1000*60))/1000);
+        document.getElementById("days").textContent=String(days).padStart(2,"0");
+        document.getElementById("hours").textContent=String(hours).padStart(2,"0");
+        document.getElementById("minutes").textContent=String(minutes).padStart(2,"0");
+        document.getElementById("seconds").textContent=String(seconds).padStart(2,"0");
+      },1000);
+    }
+
+    function spawnEmoji(icon){
+      for(let i=0;i<20;i++){
+        const e=document.createElement("div");
+        e.className="emoji"; e.innerText=icon;
+        e.style.left=Math.random()*90+"vw";
+        const dur=3+Math.random()*3;
+        e.style.animationDuration=dur+"s";
+        document.body.appendChild(e);
+        setTimeout(()=>{e.remove()},(dur*1000)+200);
+      }
+    }
+
+    function kirimMenu(){
+  const menu = document.getElementById("menuInput").value.trim();
+  if(menu === ""){
+    alert("Tulis dulu menunya kak 😋");
+    return;
+  }
+  // ganti nomor WA kamu di sini (format 62...)
+  const nomorWA = "6289507776666"; 
+  const pesan = "Halo, aku mau pesen: " + menu ;
+  const url = "https://wa.me/" + nomorWA + "?text=" + encodeURIComponent(pesan);
+  window.open(url, "_blank");
+}
+
+    function openImage(img){
+      document.getElementById("imgModal").style.display = "flex";
+      document.getElementById("modalImg").src = img.src;
+    }
+    function closeImage(){
+      document.getElementById("imgModal").style.display = "none";
+    }
+  </script>
+</body>
+</html>
